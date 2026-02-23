@@ -1,0 +1,151 @@
+<div class="page">
+
+    <!-- Page Header with Stats Strip -->
+    <header class="page-header">
+        <div class="header-text">
+            <h1><i class="fa-solid fa-database header-icon"></i> Database Transactions</h1>
+            <p class="subtitle">View and manage all settlement transactions</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-export" (click)="openExportModal($event)">
+                <i class="fa-solid fa-download"></i> Export Data
+            </button>
+        </div>
+    </header>
+
+    <!-- Quick Stats Banner -->
+    <div class="stats-strip">
+        <div class="stat-pill">
+            <i class="fa-solid fa-list-check"></i>
+            <span><strong>{{ filteredTransactions.length }}</strong> Shown</span>
+        </div>
+        <div class="stat-pill">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span><strong>{{ uniqueDates.length }}</strong> Dates</span>
+        </div>
+        <div class="stat-pill highlight-pill">
+            <i class="fa-solid fa-filter"></i>
+            <span>Filtered by:
+                <strong>{{ selectedDate === 'ALL' ? 'All Dates' : selectedDate }}</strong>
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+        <div class="search-wrapper">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" class="form-input" placeholder="Search by Invoice, Ref No, or Amount..."
+                [(ngModel)]="searchTerm" (input)="filterTransactions()">
+            <span class="search-clear" *ngIf="searchTerm" (click)="searchTerm=''; filterTransactions()">
+                <i class="fa-solid fa-times"></i>
+            </span>
+        </div>
+
+        <div class="select-wrapper">
+            <i class="fa-solid fa-calendar"></i>
+            <select class="form-select" [(ngModel)]="selectedDate" (change)="filterTransactions()">
+                <option value="ALL">All Dates</option>
+                <option *ngFor="let date of uniqueDates" [value]="date">{{ date }}</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-card animate-fade-in" *ngIf="filteredTransactions.length > 0; else noData">
+        <div class="table-toolbar">
+            <span class="record-count">
+                <i class="fa-solid fa-table"></i>
+                {{ filteredTransactions.length }} records
+            </span>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th><i class="fa-regular fa-calendar"></i> Date</th>
+                        <th><i class="fa-solid fa-indian-rupee-sign"></i> Amount</th>
+                        <th><i class="fa-solid fa-file-invoice"></i> Invoice No</th>
+                        <th><i class="fa-solid fa-hashtag"></i> Txn Ref</th>
+                        <th><i class="fa-solid fa-percent"></i> Tax %</th>
+                        <th><i class="fa-solid fa-coins"></i> Tax Amount</th>
+                        <th><i class="fa-solid fa-calculator"></i> Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let txn of filteredTransactions; let i = index" class="table-row">
+                        <td class="row-num">{{ i + 1 }}</td>
+                        <td>
+                            <span class="date-badge">{{ txn.transactionDate }}</span>
+                        </td>
+                        <td class="amount-cell">{{ txn.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td>{{ txn.invoiceNo || '—' }}</td>
+                        <td>
+                            <span class="badge-ref" *ngIf="txn.transactionRefNo; else noRef">
+                                {{ txn.transactionRefNo }}
+                            </span>
+                            <ng-template #noRef><span class="text-muted">—</span></ng-template>
+                        </td>
+                        <td>
+                            <span class="tax-pct" *ngIf="txn.taxPercent">{{ txn.taxPercent }}%</span>
+                            <span class="text-muted" *ngIf="!txn.taxPercent">—</span>
+                        </td>
+                        <td class="amount-cell secondary">{{ txn.taxAmount | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td class="total-cell">{{ txn.total | currency:'INR':'symbol':'1.0-0' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <ng-template #noData>
+        <div class="empty-state animate-fade-in">
+            <div class="empty-icon-wrap">
+                <i class="fa-solid fa-database"></i>
+            </div>
+            <h3>No Transactions Found</h3>
+            <p>We couldn't find any records matching your current filters.<br>Try adjusting your date or search terms.
+            </p>
+            <button class="btn-reset" (click)="searchTerm=''; selectedDate='ALL'; filterTransactions()">
+                <i class="fa-solid fa-rotate-left"></i> Reset Filters
+            </button>
+        </div>
+    </ng-template>
+</div>
+
+<!-- Export Modal -->
+<div class="overlay" *ngIf="isExportModalOpen" (click)="closeExportModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div class="modal-title-wrap">
+                <div class="modal-icon"><i class="fa-solid fa-file-export"></i></div>
+                <h2>Export Data</h2>
+            </div>
+            <button class="modal-close-btn" (click)="closeExportModal()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <p class="modal-desc">Select the columns to include in your export:</p>
+            <div class="column-options">
+                <div *ngFor="let col of exportColumns" class="checkbox-label" (click)="toggleColumn(col)">
+                    <div class="checkbox-custom" [class.checked]="col.selected">
+                        <i class="fa-solid fa-check" *ngIf="col.selected" style="font-size: 0.7rem; color: white;"></i>
+                    </div>
+                    <span>{{ col.label }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeExportModal()">
+                <i class="fa-solid fa-xmark"></i> Cancel
+            </button>
+            <button class="btn-download" (click)="downloadExport()">
+                <i class="fa-solid fa-download"></i> Download CSV
+            </button>
+        </div>
+    </div>
+</div>

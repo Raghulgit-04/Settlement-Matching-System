@@ -1,1 +1,642 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================================
+   1. RESET & VARIABLES
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Colors - Slate Palette (Neutral) */
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+
+    /* Primary (Indigo/Blue - Professional Business Tech) */
+    --primary-50: #eef2ff;
+    --primary-100: #e0e7ff;
+    --primary-500: #6366f1;
+    --primary-600: #4f46e5;
+    --primary-700: #4338ca;
+
+    /* Functional Colors */
+    --success-bg: #dcfce7;
+    --success-text: #166534;
+    --warning-bg: #fef9c3;
+    --warning-text: #854d0e;
+    --danger-bg: #fee2e2;
+    --danger-text: #991b1b;
+    --info-bg: #e0f2fe;
+    --info-text: #075985;
+
+    /* Shadows type: 'soft & layered' */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+    /* Typography */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Transitions */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--slate-50);
+    color: var(--slate-800);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--slate-900);
+    margin-top: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.5s var(--ease-out) forwards;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s var(--ease-out) forwards;
+}
+
+/* =========================================
+   2. TOP BAR & NAVIGATION
+   ========================================= */
+.topbar {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    color: var(--slate-800);
+    height: 64px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--slate-200);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background-color 0.3s;
+}
+
+.menu-btn {
+    cursor: pointer;
+    margin-right: 20px;
+    color: var(--slate-500);
+    font-size: 20px;
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    /* alignment fix */
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-btn:hover {
+    color: var(--primary-600);
+    background-color: var(--slate-100);
+}
+
+.app-title {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--slate-900);
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-title::before {
+    /* Optional brand dot */
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--primary-600);
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -280px;
+    width: 280px;
+    height: 100vh;
+    background: white;
+    padding-top: 80px;
+    transition: transform 0.4s var(--ease-out);
+    z-index: 1000;
+    border-right: 1px solid var(--slate-200);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.open {
+    transform: translateX(280px);
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    color: var(--slate-600);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-right: 3px solid transparent;
+    margin: 4px 12px;
+    border-radius: 6px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: var(--primary-50);
+    color: var(--primary-700);
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 900;
+    opacity: 0;
+    animation: fadeIn 0.3s forwards;
+}
+
+/* =========================================
+   3. LAYOUT & CARDS
+   ========================================= */
+.page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    min-height: calc(100vh - 64px);
+    opacity: 0;
+    /* for animation */
+    animation: fadeInUp 0.6s var(--ease-out) forwards;
+}
+
+.page h1 {
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+    position: relative;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--slate-200);
+    display: inline-block;
+    padding-right: 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    padding-bottom: 40px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--slate-200);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.3s var(--ease-out);
+    cursor: default;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-200);
+}
+
+.stat-content h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.stat-content p {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-500);
+    margin-bottom: 8px;
+}
+
+.stat-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--slate-100);
+    color: var(--slate-500);
+    font-size: 1.5rem;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover .stat-icon {
+    transform: rotate(5deg) scale(1.1);
+}
+
+/* Color variations for cards refined */
+.stat-card:nth-child(1) .stat-icon {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.stat-card:nth-child(2) .stat-icon {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.stat-card:nth-child(3) .stat-icon {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.stat-card:nth-child(4) .stat-icon {
+    background: #fef2f2;
+    color: #a16207;
+}
+
+.stat-card:nth-child(5) .stat-icon {
+    background: #faf5ff;
+    color: #7e22ce;
+}
+
+.stat-card:nth-child(6) .stat-icon {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Staggered Animation for Cards */
+.stat-card {
+    animation: fadeInUp 0.6s var(--ease-out) both;
+}
+
+.stat-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.stat-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.stat-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.stat-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+.stat-card:nth-child(5) {
+    animation-delay: 0.5s;
+}
+
+.stat-card:nth-child(6) {
+    animation-delay: 0.6s;
+}
+
+
+/* =========================================
+   4. UPLOAD SECTION & INPUTS
+   ========================================= */
+.upload-card {
+    background: white;
+    border: 2px dashed var(--slate-300);
+    border-radius: 20px;
+    padding: 64px 32px;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 48px;
+    transition: all 0.3s var(--ease-out);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-card:hover {
+    border-color: var(--primary-500);
+    background: var(--primary-50);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.upload-card svg {
+    margin-bottom: 24px;
+    transition: transform 0.4s var(--ease-out);
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+.upload-card:hover svg {
+    transform: scale(1.1);
+}
+
+.choose-file-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 100%);
+    color: white;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 1rem;
+}
+
+.choose-file-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
+    filter: brightness(1.1);
+}
+
+/* =========================================
+   5. TABLES & DATA
+   ========================================= */
+.search-container {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+#importSearch,
+#searchInput {
+    padding: 12px 20px;
+    border: 1px solid var(--slate-300);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    width: 320px;
+    outline: none;
+    transition: all 0.2s;
+    background: white;
+}
+
+#importSearch:focus,
+#searchInput:focus {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 4px var(--primary-100);
+    width: 340px;
+    /* Subtle expand on focus */
+}
+
+select {
+    padding: 12px 20px;
+    border: 1px solid var(--slate-300);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+    background: white;
+    transition: all 0.2s;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+    appearance: none;
+}
+
+select:focus {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 4px var(--primary-100);
+}
+
+.export-btn-styled {
+    padding: 12px 24px;
+    background: white;
+    color: var(--slate-700);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.export-btn-styled:hover {
+    background: var(--slate-50);
+    border-color: var(--slate-300);
+    color: var(--slate-900);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+    color: white;
+    border: 1px solid transparent;
+    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.45);
+    filter: brightness(1.1);
+}
+
+.btn-outline {
+    background-color: white;
+    color: var(--slate-700);
+    border: 1px solid var(--slate-200);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.btn-outline:hover {
+    background-color: var(--slate-50);
+    color: var(--slate-900);
+    border-color: var(--slate-300);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.1);
+}
+
+.table-container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--slate-200);
+    overflow: hidden;
+    margin-bottom: 40px;
+    transition: box-shadow 0.3s;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.925rem;
+    text-align: left;
+}
+
+thead th {
+    background: var(--slate-50);
+    color: var(--slate-600);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 18px 24px;
+    border-bottom: 2px solid var(--slate-200);
+    white-space: nowrap;
+}
+
+tbody td {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--slate-100);
+    color: var(--slate-700);
+    transition: background-color 0.1s;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover td {
+    background: var(--slate-50);
+    color: var(--slate-900);
+}
+
+/* Match Highlights - Refined */
+.match-green {
+    background-color: #f0fdf4 !important;
+    /* Lighter shade */
+    color: #15803d;
+    font-weight: 500;
+}
+
+tbody tr.match-green:hover td {
+    background-color: #dcfce7 !important;
+}
+
+/* Section partitioning */
+#dbTableContainer {
+    animation: fadeInUp 0.6s var(--ease-out) 0.2s backwards;
+}
+
+#dbTableContainer h3 {
+    margin: 48px 0 24px;
+    font-size: 1.5rem;
+    color: var(--slate-700);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Empty State Styling - Professional */
+.empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    background: white;
+    border-radius: 16px;
+    border: 2px dashed var(--slate-200);
+    color: var(--slate-500);
+    margin-top: 32px;
+    transition: all 0.3s ease;
+}
+
+.empty-state:hover {
+    border-color: var(--slate-300);
+    background: var(--slate-50);
+}
+
+.empty-icon {
+    font-size: 64px;
+    color: var(--slate-200);
+    margin-bottom: 24px;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    color: var(--slate-500);
+    margin: 0;
+}

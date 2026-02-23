@@ -1,0 +1,133 @@
+<div class="page animate-fade-in-up">
+    <header class="page-header">
+        <div>
+            <h1>Import & Match Data</h1>
+            <p class="subtitle">Upload Excel files to automatically match against database records</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-action" routerLink="/dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Go to Dashboard
+            </button>
+        </div>
+    </header>
+
+    <div class="upload-card">
+        <div class="upload-icon-wrapper">
+            <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M40 4H16C13.79 4 12 5.79 12 8V56C12 58.21 13.79 60 16 60H48C50.21 60 52 58.21 52 56V16L40 4Z"
+                    fill="#e0f2fe" />
+                <path d="M40 4H16C13.79 4 12 5.79 12 8V56C12 58.21 13.79 60 16 60H48C50.21 60 52 58.21 52 56V16L40 4Z"
+                    stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M40 4V16H52" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                <path d="M22 26H42" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M22 36H42" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M22 46H34" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+        <label class="choose-file-btn">
+            <i class="fa-solid fa-cloud-upload"></i> SELECT EXCEL FILE
+            <input type="file" id="excelFile" accept=".xlsx" hidden (change)="onFileChange($event)">
+        </label>
+        <div *ngIf="fileName" class="file-name-display">
+            <i class="fa-solid fa-file-excel"></i> {{ fileName }}
+        </div>
+    </div>
+
+    <!-- Controls & Actions -->
+    <div class="controls-bar" *ngIf="importedData.length > 0">
+        <input type="text" class="search-input" id="importSearch" placeholder="Search uploaded transactions..."
+            [(ngModel)]="searchTerm" (input)="filterData()">
+
+        <button class="btn-action" (click)="openExportModal($event)">
+            <i class="fa-solid fa-download"></i> Export Matches
+        </button>
+    </div>
+
+    <!-- Imported Data Table -->
+    <div *ngIf="importedData.length > 0">
+        <h3 class="section-title">
+            <i class="fa-solid fa-file-import"></i> Uploaded Data Preview
+        </h3>
+        <div class="table-card animate-fade-in">
+            <table id="settlementTable">
+                <thead>
+                    <tr>
+                        <th *ngFor="let col of displayColumns">{{ col }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of filteredImportedData" [class.match-green]="isImportedRowMatched(row)">
+                        <td *ngFor="let col of displayColumns">{{ row[col] }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Database Matches Table -->
+    <div *ngIf="importedData.length > 0 && dbTransactions.length > 0">
+        <h3 class="section-title">
+            <i class="fa-solid fa-database"></i> Matched Database Records
+        </h3>
+        <div class="table-card animate-fade-in">
+            <table id="dbTable">
+                <thead>
+                    <tr>
+                        <th>Transaction Date</th>
+                        <th>Amount</th>
+                        <th>Invoice No.</th>
+                        <th>Transaction Ref No.</th>
+                        <th>Tax %</th>
+                        <th>Tax Amount</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let txn of dbTransactions" [class.match-green]="isMatched(txn)">
+                        <td>{{ txn.transactionDate }}</td>
+                        <td style="font-family: monospace; font-weight: 500;">{{ txn.amount }}</td>
+                        <td>{{ txn.invoiceNo }}</td>
+                        <td>{{ txn.transactionRefNo }}</td>
+                        <td>{{ txn.taxPercent }}</td>
+                        <td>{{ txn.taxAmount }}</td>
+                        <td>{{ txn.total }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" *ngIf="isExportModalOpen" (click)="closeExportModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Export Matches</h2>
+                <button style="background:none; border:none; cursor:pointer;" (click)="closeExportModal()">
+                    <i class="fa-solid fa-times" style="font-size: 1.25rem;"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem; color: var(--slate-600);">Select the columns you want to include in the
+                    export:</p>
+
+                <div class="column-options">
+                    <div *ngFor="let col of exportColumns" class="checkbox-label" (click)="toggleColumn(col)">
+                        <div class="checkbox-custom" [class.checked]="col.selected">
+                            <i class="fa-solid fa-check" *ngIf="col.selected"
+                                style="font-size: 0.75rem; color: white;"></i>
+                        </div>
+                        <span>{{ col.label }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeExportModal()">Cancel</button>
+                <button class="btn-download" (click)="downloadExport()">Download Excel</button>
+            </div>
+        </div>
+    </div>
+
+</div>
