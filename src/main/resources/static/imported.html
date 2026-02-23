@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Imported Data</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="/logic.js"></script>
+
+</head>
+
+<body>
+
+
+    <div class="topbar">
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+        <div class="app-title">Settlement Matching</div>
+    </div>
+
+    <div id="sidebar" class="sidebar">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="database.html">DataBase</a>
+        <a href="imported.html">Imported Data</a>
+    </div>
+
+
+    <div id="overlay" class="overlay" onclick="closeMenu()"></div>
+
+    <!-- IMPORT CONTENT -->
+
+    <div class="page">
+        <center>
+            <h1>Imported Data</h1>
+        </center>
+
+        <div class="upload-card">
+            <div style="margin-bottom: 25px;">
+                <svg width="80" height="80" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M40 4H16C13.79 4 12 5.79 12 8V56C12 58.21 13.79 60 16 60H48C50.21 60 52 58.21 52 56V16L40 4Z"
+                        fill="#e6f7ff" />
+                    <path
+                        d="M40 4H16C13.79 4 12 5.79 12 8V56C12 58.21 13.79 60 16 60H48C50.21 60 52 58.21 52 56V16L40 4Z"
+                        stroke="#1171ef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M40 4V16H52" stroke="#1171ef" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M22 26H42" stroke="#1171ef" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M22 36H42" stroke="#1171ef" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M22 46H34" stroke="#1171ef" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+            <label class="choose-file-btn">
+                Choose File
+                <input type="file" id="excelFile" accept=".xlsx" hidden>
+            </label>
+            <h3 id="uploadedFileName" style="margin-top: 15px; color: #555; font-size: 16px; font-weight: normal;"></h3>
+        </div>
+
+        <!-- Search Bar & Export -->
+        <div class="search-container" style="gap: 15px; align-items: center;">
+            <input type="text" id="importSearch" placeholder="Search data...">
+            <button id="exportImportBtn" class="export-btn-styled">Export</button>
+        </div>
+
+        <table id="settlementTable">
+            <thead>
+                <tr>
+                    <th>Transaction no.</th>
+                    <th>Amount</th>
+                    <th>Tax %</th>
+                    <th>Tax amount</thi>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <!-- DATABASE TABLE (Initially Hidden) -->
+        <div id="dbTableContainer" style="display: none; margin-top: 40px;">
+            <h3 style="margin-left: 0; color: #2c3e50;">Database Matches</h3>
+            <table id="dbTable">
+                <thead>
+                    <tr>
+                        <th>Transaction Date</th>
+                        <th>Amount</th>
+                        <th>Invoice No.</th>
+                        <th>Transaction Ref No.</th>
+                        <th>Tax %</th>
+                        <th>Tax Amount</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="dbTableBody"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- EXPORT MODAL -->
+    <div id="exportModal" class="overlay hidden" style="z-index: 2000;">
+        <div class="modal-content"
+            style="background: white; width: 400px; margin: 100px auto; padding: 30px; border-radius: 15px; text-align: left;">
+            <h2>Select Columns</h2>
+            <div id="columnCheckboxes" style="display: flex; flex-direction: column; gap: 10px; margin: 20px 0;">
+                <!-- Checkboxes injected by JS -->
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button id="cancelExport"
+                    style="padding: 8px 16px; margin-right: 10px; background: #ddd; border: none; border-radius: 6px; cursor: pointer;">Cancel</button>
+                <button id="downloadExport"
+                    style="padding: 8px 16px; background: #2dce89; color: white; border: none; border-radius: 6px; cursor: pointer;">Download</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

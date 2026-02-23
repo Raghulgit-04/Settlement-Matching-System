@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Settlement Matching</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    <div class="app-title">Settlement Matching System</div>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar" class="sidebar">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="database.html">DataBase</a>
+    <a href="imported.html">Imported Data</a>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeMenu()"></div>
+
+<!-- ===== NAVIGATION CARDS ===== -->
+<div class="nav-container">
+
+    <div class="nav-card" onclick="goTo('dashboard.html')">
+        <h2>📊 Dashboard</h2>
+        <p>View matching summary and analytics.</p>
+    </div>
+
+    <div class="nav-card" onclick="goTo('database.html')">
+        <h2>🗄 Database</h2>
+        <p>View transactions stored in MySQL.</p>
+    </div>
+
+    <div class="nav-card" onclick="goTo('imported.html')">
+        <h2>📁 Imported Data</h2>
+        <p>Upload and reconcile settlement files.</p>
+    </div>
+
+</div>
+
+<script>
+function goTo(page) {
+    window.location.href = page;
+}
+
+function toggleMenu() {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("overlay").classList.add("show");
+}
+
+function closeMenu() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("show");
+}
+</script>
+
+</body>
+</html>
