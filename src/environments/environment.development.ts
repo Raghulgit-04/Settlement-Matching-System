@@ -1,4 +1,4 @@
 export const environment = {
-    production: false,
-    apiUrl: 'http://localhost:8088/api'
+  production: false,
+  apiBaseUrl: 'http://3.6.219.164:100/ZBBE/api'
 };

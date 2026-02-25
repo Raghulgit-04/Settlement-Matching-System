@@ -77,22 +77,34 @@
                     <tr *ngFor="let txn of filteredTransactions; let i = index" class="table-row">
                         <td class="row-num">{{ i + 1 }}</td>
                         <td>
-                            <span class="date-badge">{{ txn.transactionDate }}</span>
+                            <span class="date-badge"
+                                *ngIf="txn.transactionDate || txn.transaction_date || txn.date || txn.txnDate; else noDbDate">
+                                {{(txn.transactionDate || txn.transaction_date || txn.date || txn.txnDate) | date:'MMMM
+                                d y'}}
+                            </span>
+                            <ng-template #noDbDate>—</ng-template>
                         </td>
-                        <td class="amount-cell">{{ txn.amount | currency:'INR':'symbol':'1.0-0' }}</td>
-                        <td>{{ txn.invoiceNo || '—' }}</td>
+                        <td class="amount-cell">{{ (txn.amount || 0) | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td>{{ txn.invoiceNo || txn.invoice_no || txn.invoice || txn.invNo || '—' }}</td>
                         <td>
-                            <span class="badge-ref" *ngIf="txn.transactionRefNo; else noRef">
-                                {{ txn.transactionRefNo }}
+                            <span class="badge-ref"
+                                *ngIf="txn.transaction_no || txn.transactionRefNo || txn.transaction_ref_no || txn.ref || txn.ref_no || txn.txnRef || txn.utr; else noRef">
+                                {{ txn.transaction_no || txn.transactionRefNo || txn.transaction_ref_no || txn.ref ||
+                                txn.ref_no || txn.txnRef || txn.utr }}
                             </span>
                             <ng-template #noRef><span class="text-muted">—</span></ng-template>
                         </td>
                         <td>
-                            <span class="tax-pct" *ngIf="txn.taxPercent">{{ txn.taxPercent }}%</span>
-                            <span class="text-muted" *ngIf="!txn.taxPercent">—</span>
+                            <span class="tax-pct" *ngIf="txn.taxPercent || txn.tax_percent">{{ txn.taxPercent ||
+                                txn.tax_percent }}%</span>
+                            <span class="text-muted" *ngIf="!(txn.taxPercent || txn.tax_percent)">—</span>
                         </td>
-                        <td class="amount-cell secondary">{{ txn.taxAmount | currency:'INR':'symbol':'1.0-0' }}</td>
-                        <td class="total-cell">{{ txn.total | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td class="amount-cell secondary">{{ (txn.taxAmount || txn.tax_amount || 0) |
+                            currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td class="total-cell">
+                            {{ (txn.total || txn.total_amount || (txn.amount + (txn.taxAmount || 0))) |
+                            currency:'INR':'symbol':'1.0-0' }}
+                        </td>
                     </tr>
                 </tbody>
             </table>

@@ -22,24 +22,44 @@ export class DatabaseComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.service.getTransactions().subscribe(data => {
+      this.loadData();
+    }
+  }
+
+  loadData(): void {
+    this.service.getTransactions().subscribe({
+      next: (response: any) => {
+        console.log('SQL Database data received:', response);
+
+        let data: any[] = [];
+        if (Array.isArray(response)) {
+          data = response;
+        } else if (response && response.data) {
+          data = response.data;
+        } else if (response && typeof response === 'object') {
+          data = response.records || response.content || [];
+        }
+
         this.allTransactions = data;
         this.filteredTransactions = data;
 
-        // Extract unique dates
-        const dates = new Set(data.map(t => t.transactionDate).filter(d => d));
+        // Extract unique dates handles both camelCase and snake_case
+        const dates = new Set(data.map(t => t.transactionDate || t.transaction_date || t.date).filter(d => d));
         this.uniqueDates = Array.from(dates).sort();
 
-        this.cdr.detectChanges(); // Ensure UI updates immediately
-      });
-    }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error loading SQL data:', err);
+      }
+    });
   }
 
   filterTransactions(): void {
     let filtered = this.allTransactions;
 
     if (this.selectedDate !== 'ALL') {
-      filtered = filtered.filter(txn => txn.transactionDate === this.selectedDate);
+      filtered = filtered.filter(txn => (txn.transactionDate || txn.transaction_date || txn.date) === this.selectedDate);
     }
 
     if (this.searchTerm) {
@@ -60,7 +80,7 @@ export class DatabaseComponent implements OnInit {
     { key: 'transactionDate', label: 'Date', selected: true },
     { key: 'amount', label: 'Amount', selected: true },
     { key: 'invoiceNo', label: 'Invoice No', selected: true },
-    { key: 'transactionRefNo', label: 'Transaction Ref', selected: true },
+    { key: 'transaction_no', label: 'Transaction Ref', selected: true },
     { key: 'taxPercent', label: 'Tax %', selected: true },
     { key: 'taxAmount', label: 'Tax Amount', selected: true },
     { key: 'total', label: 'Total', selected: true }
@@ -71,7 +91,6 @@ export class DatabaseComponent implements OnInit {
       event.preventDefault();
       event.stopPropagation();
     }
-    console.log('Opening Export Modal');
     this.isExportModalOpen = true;
     this.cdr.detectChanges();
   }
@@ -94,7 +113,8 @@ export class DatabaseComponent implements OnInit {
     const dataToExport = this.filteredTransactions.map(txn => {
       const row: any = {};
       selectedCols.forEach(col => {
-        row[col.label] = txn[col.key] || '';
+        const val = txn[col.key] || txn[this.getSnakeKey(col.key)] || '';
+        row[col.label] = val;
       });
       return row;
     });
@@ -103,16 +123,20 @@ export class DatabaseComponent implements OnInit {
     this.closeExportModal();
   }
 
+  private getSnakeKey(camel: string): string {
+    return camel.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+  }
+
   private exportToCsv(data: any[], filename: string): void {
     if (data.length === 0) return;
 
     const headers = Object.keys(data[0]);
     const csvContent = [
-      headers.join(','), // Header row
+      headers.join(','),
       ...data.map(row => headers.map(fieldName => {
         let cell = row[fieldName] === null || row[fieldName] === undefined ? '' : row[fieldName];
-        cell = cell.toString().replace(/"/g, '""'); // Escape double quotes
-        return `"${cell}"`; // Quote fields
+        cell = cell.toString().replace(/"/g, '""');
+        return `"${cell}"`;
       }).join(','))
     ].join('\n');
 

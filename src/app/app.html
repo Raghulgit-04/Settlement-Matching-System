@@ -26,6 +26,9 @@
   <a routerLink="/imported" routerLinkActive="active" (click)="closeMenu()">
     <i class="fa-solid fa-file-import" style="width: 20px;"></i> Imported Data
   </a>
+  <a routerLink="/duplicates" routerLinkActive="active" (click)="closeMenu()">
+    <i class="fa-solid fa-clone" style="width: 20px;"></i> Duplicates
+  </a>
 </div>
 
 <div class="overlay" *ngIf="menuOpen" (click)="closeMenu()"></div>
