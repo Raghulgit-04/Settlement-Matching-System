@@ -31,7 +31,10 @@
             "outputMode": "server",
             "ssr": {
               "entry": "src/server.ts"
-            }
+            },
+            "externalDependencies": [
+              "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+            ]
           },
           "configurations": {
             "production": {
@@ -70,7 +73,8 @@
               "buildTarget": "settlement:build:production"
             },
             "development": {
-              "buildTarget": "settlement:build:development"
+              "buildTarget": "settlement:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

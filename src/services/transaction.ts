@@ -58,7 +58,19 @@ export class TransactionService {
 
   getFinancialYearRecon() {
     return this.http.get<any[]>(
-      'http://3.6.219.164:100/brs/financial-year-recon'
+      '/brs/financial-year-recon'
     );
+  }
+
+  getAllBrsCsv() {
+    return this.http.get<any[]>(`${this.api}/invoice-recon/getAllBrsCsv`);
+  }
+
+  getDashboardExceptions(fromDate?: string, toDate?: string, logId?: number) {
+    let params: any = {};
+    if (fromDate) params.fromDate = fromDate;
+    if (toDate) params.toDate = toDate;
+    if (logId) params.logId = logId;
+    return this.http.get<any>(`${this.api}/invoice-recon/getDashboardExceptions`, { params });
   }
 }

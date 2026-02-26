@@ -1,0 +1,14 @@
+{
+    "/ZBBE": {
+        "target": "http://3.6.219.164:100",
+        "secure": false,
+        "changeOrigin": true,
+        "logLevel": "debug"
+    },
+    "/brs": {
+        "target": "http://3.6.219.164:100",
+        "secure": false,
+        "changeOrigin": true,
+        "logLevel": "debug"
+    }
+}

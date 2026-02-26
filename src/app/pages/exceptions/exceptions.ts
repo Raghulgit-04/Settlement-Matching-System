@@ -52,7 +52,7 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
   selectedDateFilter: string = 'Today';
   financialYearOptions: string[] = [];
   selectedFinancialYear: string = '';
-  activeCard: string = 'SOURCE'; // Default to Source invoice exception card
+  activeCard: string = ''; // Initially no card selected
 
   // Date range constraints
   minDate: Date | null = null;
@@ -87,6 +87,16 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
   };
 
   originalData: any[] = [];
+  allData: any[] = []; // Store all data including matched ones
+  invoiceDuplicates: any[] = [];
+  refDuplicates: any[] = [];
+  filteredInvoiceDuplicates: any[] = [];
+  filteredRefDuplicates: any[] = [];
+  invoiceDuplicateCount: number = 0;
+  refDuplicateCount: number = 0;
+  showInvoiceTable: boolean = false;
+  showRefTable: boolean = false;
+
   dataSource = new MatTableDataSource<any>([]);
   displayedColumns: string[] = ['type', 'reference', 'invoiceDate', 'status', 'amount', 'action'];
   loading: boolean = false;
@@ -244,85 +254,30 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
 
   fetchData(): void {
     this.loading = true;
-    const fDate = this.fromDate ? this.datePipe.transform(this.fromDate, 'yyyy-MM-dd') : undefined;
-    const tDate = this.toDate ? this.datePipe.transform(this.toDate, 'yyyy-MM-dd') : undefined;
-
-    const logId = undefined;
-
-    this.transactionService.getDashboardExceptions(fDate || undefined, tDate || undefined, logId).subscribe({
+    this.transactionService.getInvoiceRecons().subscribe({
       next: (res: any) => {
         if (res) {
-          const responseData = res.data || res;
-          this.summaryData = responseData;
+          const dataArray = res.data || res || [];
+          this.allData = dataArray;
 
-          let middleware = responseData.middlewareRecords || [];
+          // Normalize and filter for exceptions
+          this.originalData = dataArray.map((item: any) => ({
+            ...item,
+            reference: item.invoiceNo || item.invoice_no || item.transactionReferenceNo || item.transactionRefNo || item.reference,
+            invoiceDate: item.invoiceDate || item.invoice_date || item.date,
+            amount: item.amount || item.total_amount || item.netAmount,
+            status: item.status || (item.isMatched === 'Y' ? 'MATCHED' : 'EXCEPTION'),
+            type: item.type || (item.invoiceNo ? 'INVOICE' : 'PAYMENT')
+          })).filter((d: any) => (d.status || '').toUpperCase() !== 'MATCHED');
 
-          // Merge settlement records
-          let settlements = responseData.settlementRecords || responseData.settlementExceptions || [];
+          // Update summary data for the UI cards
+          this.summaryData.totalExceptionCount = this.originalData.length;
+          this.summaryData.totalInvoiceExceptionCount = this.originalData.filter(d => (d.type || '').toUpperCase() === 'INVOICE').length;
+          this.summaryData.totalPaymentExceptionCount = this.originalData.filter(d => (d.type || '').toUpperCase() === 'PAYMENT').length;
 
-          // Merge Zoho Settlement records
-          let zohoSettlements = responseData.zohoInvoiceRecords || responseData.zohoBooksBasedSettlementExceptions || [];
-
-          // Normalize types
-          settlements = settlements.map((s: any) => ({
-            ...s,
-            type: s.type || 'SETTLEMENT',
-            invoiceDate: s.invoiceDate || s.settlementDate || s.date,
-            reference: s.reference || s.settlementRefNo || s.transactionRefNo
-          }));
-
-          zohoSettlements = zohoSettlements.map((s: any) => ({
-            ...s,
-            type: s.type || 'ZOHOBOOK BASED SETTLEMENT',
-            invoiceDate: s.invoiceDate || s.date,
-            reference: s.reference || s.documentNumber
-          }));
-
-          this.originalData = [...middleware, ...settlements, ...zohoSettlements];
-
-          // Reclassify "Invoice Missing but Amount Matched"
-          const isInvMissingAmtMatch = (d: any) => {
-            const status = (d.status || '').toUpperCase();
-            const matchingAmount = d.isMatchingAmount === 'Y' || d.isMatchingAmount === 'Yes' || d.is_matching_amount === 'Y' || d.is_matching_amount === 'Yes';
-            const notMatched = status !== 'MATCHED';
-            return status === 'INVOICE MISSING BUT AMOUNT MATCHED' || (d.type === 'PAYMENT' && matchingAmount && notMatched);
-          };
-
-          let movedCount = 0;
-          let calculatedMissingMatchedCount = 0;
-
-          this.originalData.forEach(d => {
-            if (isInvMissingAmtMatch(d)) {
-              d.isInvoiceMissingMatched = true;
-              calculatedMissingMatchedCount++;
-
-              if (d.type !== 'INVOICE') {
-                d.type = 'INVOICE';
-                movedCount++;
-              }
-            }
-          });
-
-          if (this.summaryData.totalPaymentExceptionCount !== undefined && this.summaryData.totalInvoiceExceptionCount !== undefined) {
-            this.summaryData.totalPaymentExceptionCount -= movedCount;
-            this.summaryData.totalInvoiceExceptionCount += movedCount;
-          }
-
-          this.summaryData.invoiceMissingButAmountMatchedCount = calculatedMissingMatchedCount;
-
-          if (this.originalData.length > 0) {
-            const invoices = this.originalData.filter(d => (d.type || '').toUpperCase() === 'INVOICE');
-            const payments = this.originalData.filter(d => (d.type || '').toUpperCase() === 'PAYMENT');
-
-            const isMagento = (d: any) => d.availableInShop === 'Y' || d.available_in_shop === 'Y' || d.shopData?.availableInShop === 'Y';
-            const isDigital = (d: any) => d.presentInAcademy === 'Y' || d.present_in_academy === 'Y' || d.shopData?.presentInAcademy === 'Y';
-
-            this.summaryData.magentoInvoiceExceptionCount = responseData.magentoInvoiceExceptionCount || invoices.filter(isMagento).length;
-            this.summaryData.digitalInvoiceExceptionCount = responseData.digitalInvoiceExceptionCount || invoices.filter(isDigital).length;
-
-            this.summaryData.magentoPaymentExceptionCount = responseData.magentoPaymentExceptionCount || payments.filter(isMagento).length;
-            this.summaryData.digitalPaymentExceptionCount = responseData.digitalPaymentExceptionCount || payments.filter(isDigital).length;
-          }
+          // For the cards to show something, let's map generic counts
+          this.summaryData.totalSourceNotPushedToZohoCount = this.summaryData.totalInvoiceExceptionCount;
+          this.summaryData.settlementNotMatchedInZohoCount = this.summaryData.totalPaymentExceptionCount;
 
           this.originalData.sort((a, b) => {
             const dateA = a.invoiceDate ? new Date(a.invoiceDate).getTime() : 0;
@@ -330,6 +285,7 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
             return dateB - dateA;
           });
 
+          this.findDuplicates();
           this.applyFilters();
         }
         this.loading = false;
@@ -341,6 +297,80 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  findDuplicates(): void {
+    const invoiceMap = new Map<string, any[]>();
+    const refMap = new Map<string, any[]>();
+
+    this.allData.forEach(item => {
+      const invNo = item.invoiceNo || item.invoice_no;
+      if (invNo) {
+        if (!invoiceMap.has(invNo)) invoiceMap.set(invNo, []);
+        invoiceMap.get(invNo)!.push(item);
+      }
+
+      const refNo = item.transactionReferenceNo || item.transactionRefNo;
+      if (refNo) {
+        if (!refMap.has(refNo)) refMap.set(refNo, []);
+        refMap.get(refNo)!.push(item);
+      }
+    });
+
+    const invRows: any[] = [];
+    let invSetCount = 0;
+    invoiceMap.forEach((group, key) => {
+      if (group.length > 1) {
+        // Only include if the status is not 'Multiple'
+        const hasMultiple = group.some(item =>
+          item.multipleTransaction === 'Y' ||
+          (item.status && item.status.toUpperCase() === 'MULTIPLE')
+        );
+
+        if (!hasMultiple) {
+          group.forEach(item => {
+            invRows.push({ ...item, groupIndex: invSetCount });
+          });
+          invSetCount++;
+        }
+      }
+    });
+
+    const refRows: any[] = [];
+    let refSetCount = 0;
+    refMap.forEach((group, key) => {
+      if (group.length > 1) {
+        group.forEach(item => {
+          refRows.push({ ...item, groupIndex: refSetCount });
+        });
+        refSetCount++;
+      }
+    });
+
+    this.invoiceDuplicates = invRows;
+    this.refDuplicates = refRows;
+    this.invoiceDuplicateCount = invSetCount;
+    this.refDuplicateCount = refSetCount;
+
+    this.filterDuplicates();
+  }
+
+  filterDuplicates(): void {
+    if (!this.searchText) {
+      this.filteredInvoiceDuplicates = [...this.invoiceDuplicates];
+      this.filteredRefDuplicates = [...this.refDuplicates];
+    } else {
+      const term = this.searchText.toLowerCase();
+      const filterFn = (item: any) => {
+        const inv = (item.invoiceNo || item.invoice_no || '').toLowerCase();
+        const ref = (item.transactionReferenceNo || item.transactionRefNo || item.transaction_ref_no || item.transaction_no || '').toLowerCase();
+        const date = (item.invoiceDate || item.invoice_date || '').toLowerCase();
+        const amt = String(item.amount || item.total_amount || item.netAmount || '');
+        return inv.includes(term) || ref.includes(term) || date.includes(term) || amt.includes(term);
+      };
+      this.filteredInvoiceDuplicates = this.invoiceDuplicates.filter(filterFn);
+      this.filteredRefDuplicates = this.refDuplicates.filter(filterFn);
+    }
   }
 
   onSettlementChange(settlementId: number | null) {
@@ -427,6 +457,9 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
           return 0;
         });
       }
+    } else {
+      // If no card is selected, show no data in the main table
+      data = [];
     }
 
     if (this.searchText) {
@@ -437,6 +470,7 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
         (d.type && d.type.toLowerCase().includes(search))
       );
     }
+    this.filterDuplicates();
     this.dataSource.data = data;
     if (this.paginator) {
       this.dataSource.paginator = this.paginator;
@@ -462,8 +496,12 @@ export class ExceptionsComponent implements OnInit, AfterViewInit {
     this.selectedFinancialYear = '';
     this.selectedSettlementId = null;
     this.searchText = '';
+    this.activeCard = '';
+    this.showInvoiceTable = false;
+    this.showRefTable = false;
     const customDate = new Date(2026, 0, 1);
     this.range.setValue({ start: customDate, end: customDate });
     this.selectedDateFilter = 'Custom';
+    this.applyFilters();
   }
 }

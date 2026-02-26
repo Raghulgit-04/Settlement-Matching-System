@@ -454,6 +454,8 @@
 
 .filters-container .fetch-btn {
     height: 42px;
+    background: white;
+    color: #334155;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -770,4 +772,214 @@
 
 ::ng-deep .mat-flat-button.mat-primary:hover {
     background-color: #0f172a !important;
+}
+
+/* Duplicate Mini Cards */
+.duplicate-mini-card {
+    margin-top: 12px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.duplicate-mini-card:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    transform: translateY(-1px);
+}
+
+.duplicate-mini-card.active {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.duplicate-mini-card .duplicate-header {
+    display: flex;
+    flex-direction: column;
+}
+
+.duplicate-mini-card .dup-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+}
+
+.duplicate-mini-card .dup-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.duplicate-mini-card .toggle-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #94a3b8;
+}
+
+.duplicate-mini-card.active .dup-value,
+.duplicate-mini-card.active .toggle-icon {
+    color: #2563eb;
+}
+
+/* Specific colors for ref dup if needed */
+.duplicate-mini-card.ref-dup.active {
+    border-color: #f59e0b;
+    background: #fffbeb;
+}
+
+.duplicate-mini-card.ref-dup.active .dup-value,
+.duplicate-mini-card.ref-dup.active .toggle-icon {
+    color: #d97706;
+}
+
+/* Duplicate Tables Section */
+.duplicates-container {
+    margin-bottom: 32px;
+}
+
+.duplicate-table-section {
+    margin-bottom: 24px;
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.duplicate-table-section .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 16px;
+}
+
+.duplicate-table-card {
+    overflow-x: auto;
+}
+
+.duplicate-table-card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.duplicate-table-card th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.duplicate-table-card td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.font-medium {
+    font-weight: 500;
+}
+
+.font-mono {
+    font-family: 'Inter', monospace;
+}
+
+.badge-mini {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.badge-mini.warning {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+/* Group Colors */
+.group-color-0 td {
+    background-color: #f1f5f9 !important;
+}
+
+.group-color-1 td {
+    background-color: #f0f9ff !important;
+}
+
+.group-color-2 td {
+    background-color: #fdf2f8 !important;
+}
+
+.group-color-3 td {
+    background-color: #f0fdf4 !important;
+}
+
+.group-color-4 td {
+    background-color: #fffbeb !important;
+}
+
+.group-color-5 td {
+    background-color: #f5f3ff !important;
+}
+
+.group-color-6 td {
+    background-color: #fafaf9 !important;
+}
+
+.group-color-7 td {
+    background-color: #eff6ff !important;
+}
+
+.no-duplicates-msg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    background: #f8fafc;
+    border: 1px dashed #e2e8f0;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.no-duplicates-msg mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    opacity: 0.7;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

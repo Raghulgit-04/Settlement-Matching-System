@@ -61,7 +61,7 @@
                         matTooltip="Clear Filters">
                         <mat-icon>filter_alt_off</mat-icon>
                     </button>
-                    <button mat-flat-button color="primary" class="fetch-btn" (click)="fetchData()">
+                    <button mat-stroked-button class="fetch-btn" (click)="fetchData()">
                         <mat-icon>sync</mat-icon> Fetch
                     </button>
                 </div>
@@ -93,6 +93,19 @@
                     <div class="section-label">Source as Digital & Magento And Destination as Zohobook</div>
                     <div class="section-content">
                         <div class="card-value normal">{{ summaryData.totalSourceNotPushedToZohoCount || 0 }}</div>
+
+                        <!-- Invoice Duplicate Sets Card -->
+                        <div class="duplicate-mini-card"
+                            (click)="$event.stopPropagation(); showInvoiceTable = !showInvoiceTable"
+                            [class.active]="showInvoiceTable">
+                            <div class="duplicate-header">
+                                <span class="dup-value">{{ invoiceDuplicateCount }}</span>
+                                <span class="dup-label">Invoice Duplicate Sets</span>
+                            </div>
+                            <mat-icon class="toggle-icon">{{ showInvoiceTable ? 'expand_less' : 'expand_more'
+                                }}</mat-icon>
+                        </div>
+
                         <div class="card-breakdown">
                             <div class="breakdown-items">
                                 <div class="breakdown-item">
@@ -119,6 +132,18 @@
                     <div class="section-label">Zohobook as Source And Destination as Digital & Magento</div>
                     <div class="section-content">
                         <div class="card-value warning">{{ summaryData.zbPresentAndSourceAbsentCount || 0 }}</div>
+
+                        <!-- Reference Duplicate Sets Card -->
+                        <div class="duplicate-mini-card ref-dup"
+                            (click)="$event.stopPropagation(); showRefTable = !showRefTable"
+                            [class.active]="showRefTable">
+                            <div class="duplicate-header">
+                                <span class="dup-value">{{ refDuplicateCount }}</span>
+                                <span class="dup-label">Reference Duplicate Sets</span>
+                            </div>
+                            <mat-icon class="toggle-icon">{{ showRefTable ? 'expand_less' : 'expand_more' }}</mat-icon>
+                        </div>
+
                         <div class="card-breakdown">
                             <div class="breakdown-items">
                                 <div class="breakdown-item">
@@ -204,6 +229,89 @@
         </div>
     </div>
 
+    <!-- Duplicate Tables -->
+    <div class="duplicates-container" *ngIf="showInvoiceTable || showRefTable">
+        <!-- Invoice Duplicates Table -->
+        <div *ngIf="showInvoiceTable" class="duplicate-table-section animate-fade-in">
+            <h3 class="section-title">
+                <mat-icon color="warn">file_copy</mat-icon>
+                Invoice No Duplicates
+            </h3>
+            <div class="duplicate-table-card" *ngIf="filteredInvoiceDuplicates.length > 0; else noInvDups">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Invoice No</th>
+                            <th>Transaction Ref</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of filteredInvoiceDuplicates" class="hover-row"
+                            [class]="'group-color-' + (row.groupIndex % 8)">
+                            <td>{{ (row.invoiceDate || row.invoice_date) | date:'mediumDate' }}</td>
+                            <td class="font-medium">{{ row.invoiceNo || row.invoice_no }}</td>
+                            <td>{{ row.transactionReferenceNo || row.transactionRefNo }}</td>
+                            <td class="font-mono">{{ (row.amount || row.total_amount || row.netAmount) | currency:'INR'
+                                }}</td>
+                            <td>
+                                <span class="badge-mini"
+                                    [class.warning]="row.multipleTransaction === 'Y' || row.isMatched !== 'Y'">
+                                    {{ row.multipleTransaction === 'Y' ? 'Multiple' : (row.status || 'Duplicate') }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ng-template #noInvDups>
+                <div class="no-duplicates-msg">
+                    <mat-icon>info</mat-icon>
+                    <span>No duplicate Invoice no. found</span>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- Reference Duplicates Table -->
+        <div *ngIf="showRefTable" class="duplicate-table-section animate-fade-in">
+            <h3 class="section-title">
+                <mat-icon color="primary">receipt</mat-icon>
+                Transaction Ref Duplicates
+            </h3>
+            <div class="duplicate-table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Invoice No</th>
+                            <th>Transaction Ref</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of filteredRefDuplicates" class="hover-row"
+                            [class]="'group-color-' + (row.groupIndex % 8)">
+                            <td>{{ (row.invoiceDate || row.invoice_date) | date:'mediumDate' }}</td>
+                            <td class="font-medium">{{ row.invoiceNo || row.invoice_no }}</td>
+                            <td>{{ row.transactionReferenceNo || row.transactionRefNo }}</td>
+                            <td class="font-mono">{{ (row.amount || row.total_amount || row.netAmount) | currency:'INR'
+                                }}</td>
+                            <td>
+                                <span class="badge-mini"
+                                    [class.warning]="row.multipleTransaction === 'Y' || row.isMatched !== 'Y'">
+                                    {{ row.multipleTransaction === 'Y' ? 'Multiple' : (row.status || 'Duplicate') }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- TABS (Only for Middleware - Hidden) -->
     <mat-tab-group (selectedIndexChange)="onTabChange($event)" *ngIf="activeCard === 'MIDDLEWARE' && false"
         class="tab-group">
@@ -212,7 +320,8 @@
     </mat-tab-group>
 
     <!-- TABLE -->
-    <div class="table-wrapper" *ngIf="!hasNoRecords()">
+    <div class="table-wrapper"
+        *ngIf="!hasNoRecords() && activeCard && dataSource.data.length > 0 && !showInvoiceTable && !showRefTable">
         <table mat-table [dataSource]="dataSource" class="mat-elevation-z2">
 
             <ng-container matColumnDef="type">
